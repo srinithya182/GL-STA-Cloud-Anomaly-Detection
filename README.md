@@ -1,4 +1,4 @@
-cat > README.md <<'EOF'
+
 # GL-STA | Automated Cloud Anomaly Detection
 
 ### Graph-Aware Spatio-Temporal Anomaly Detection and Explainable Root Cause Analysis
@@ -487,4 +487,3 @@ This repository is independently maintained by Nithya.
 
 This project is intended for academic research and controlled experimental environments. It is not a production-ready monitoring or automated remediation platform.
 
-EOF
