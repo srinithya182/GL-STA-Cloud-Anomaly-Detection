@@ -64,3 +64,24 @@ model_thresholds.json
 # Architecture and evaluation visualizations
 !/GAT.jpeg
 !/model_comparison.png
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Development tools
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Environment configuration
+.env
+.env.*
+!.env.example

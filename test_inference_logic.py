@@ -1,42 +1,63 @@
-import sys
-import os
+"""
+Offline preprocessing artifact validation for GL-STA.
+
+Checks saved feature definitions and scaler artifacts without
+requiring a running cloud testbed or original training datasets.
+"""
+
+from pathlib import Path
+
 import joblib
-import pandas as pd
 import numpy as np
 
-# Add the project dir to path if needed
-sys.path.append(r'd:\PROJECTS\Major Project')
 
-# Mock the GATLayer if needed, or import from live_inference
-from live_inference import GATLayer, get_live_window
+BASE_DIR = Path(__file__).resolve().parent
 
-# Load scaler and features
-scaler = joblib.load(r'd:\PROJECTS\Major Project\scaler.pkl')
-feature_cols = joblib.load(r'd:\PROJECTS\Major Project\features.pkl')
+SCALER_FILES = [
+    "scaler.pkl",
+    "scaler_raw.pkl",
+    "scaler_combined.pkl",
+]
 
-print(f"Features loaded: {len(feature_cols)}")
-print(f"Scaler mean shape: {scaler.mean_.shape}")
 
-# Test the filling logic part of get_live_window specifically
-# (Since we might not have a running Prometheus right now, we can check the logic)
+def test_feature_artifact():
+    path = BASE_DIR / "features.pkl"
 
-def test_filling_logic():
-    mean_vec = pd.Series(scaler.mean_, index=feature_cols)
-    print("\nSample means for padding features:")
-    for p in ['db_pad_prom', 'redis_pad_prom_1', 'redis_pad_prom_2']:
-        if p in mean_vec:
-            print(f"  {p}: {mean_vec[p]}")
-    
-    # Check if a feature is missing
-    test_feature = feature_cols[0]
-    print(f"\nFilling logic for {test_feature}:")
-    fill_val = float(mean_vec[test_feature]) if test_feature in mean_vec else 0.0
-    print(f"  Fill value: {fill_val}")
+    assert path.is_file(), "Feature artifact is missing."
+
+    features = list(joblib.load(path))
+
+    assert len(features) > 0
+    assert len(features) == len(set(features))
+
+    print(f"Saved features: {len(features)}")
+
+
+def test_scaler_artifacts():
+    for filename in SCALER_FILES:
+        path = BASE_DIR / filename
+
+        assert path.is_file(), f"Missing artifact: {filename}"
+
+        scaler = joblib.load(path)
+
+        assert hasattr(scaler, "mean_")
+        assert hasattr(scaler, "scale_")
+
+        means = np.asarray(scaler.mean_)
+        scales = np.asarray(scaler.scale_)
+
+        assert means.size > 0
+        assert means.shape == scales.shape
+        assert np.isfinite(means).all()
+        assert np.isfinite(scales).all()
+        assert np.all(scales > 0)
+
+        print(f"{filename}: {means.size} features")
+
 
 if __name__ == "__main__":
-    try:
-        test_filling_logic()
-        print("\n[v] Basic logic check passed.")
-    except Exception as e:
-        print(f"\n[X] Logic check failed: {e}")
-        sys.exit(1)
+    test_feature_artifact()
+    test_scaler_artifacts()
+
+    print("Offline artifact checks completed successfully.")

@@ -19,7 +19,7 @@ This repository keeps the research pipeline and the local Nextcloud testbed toge
 ## Preprocessing
 
 - `data_preprocessing.py` combines metrics, logs, and injection labels into healthy training data and mixed test data.
-- `summarize_data.py`, `check_means.py`, and `ckeck_stability.py` provide quick sanity checks over generated datasets and model behavior.
+- `summarize_data.py`, `check_means.py`, and `check_stability.py` provide quick sanity checks over generated datasets and model behavior.
 
 ## Model Training
 
@@ -34,15 +34,34 @@ This repository keeps the research pipeline and the local Nextcloud testbed toge
 - `research_evaluation.py` reads saved evaluation artifacts and produces threshold sensitivity, baseline comparison, and fault-type metrics.
 - `test_inference_logic.py` contains focused inference logic checks.
 
-## Ignored Runtime State
+## Included Research Artifacts
 
-The following are intentionally excluded from Git:
+The repository includes selected artifacts from the original
+research experiments:
+
+- Trained GAT-LSTM, RNN, GRU, and LSTM autoencoders.
+- Fitted preprocessing scalers.
+- Feature definitions.
+- TF-IDF vectorizer and SVD model.
+- Evaluation arrays and anomaly thresholds.
+- Architecture and model comparison visualizations.
+
+## Excluded Runtime State
+
+The following are excluded from version control:
 
 - Docker database and Nextcloud runtime directories.
-- Harvested logs and metrics.
-- Generated train/test CSV files.
-- Trained model files.
-- Pickled scalers/vectorizers.
-- Plot and evaluation artifact outputs.
+- Harvested operational logs and metrics.
+- Generated training and testing datasets.
+- Virtual environments and Python caches.
+- Environment secrets and temporary files.
 
-This keeps the GitHub repository small, reviewable, and source-focused.
+## Reproducibility
+
+The original experiments were conducted in a controlled
+Nextcloud testbed. Full experimental reproduction requires
+the corresponding datasets, infrastructure configuration,
+and compatible dependency versions.
+
+Saved research artifacts are provided for reference and
+further experimentation.
